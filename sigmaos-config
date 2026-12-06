@@ -66,24 +66,24 @@ cmd_list() {
 }
 
 cmd_show() {
-    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: $1" >&2; return 1; }
+    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: ${1:-}" >&2; return 1; }
     echo "# $f"; cat "$f"
 }
 
 cmd_path() {
-    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: $1" >&2; return 1; }
+    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: ${1:-}" >&2; return 1; }
     echo "$f"
 }
 
 cmd_edit() {
-    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: $1" >&2; return 1; }
+    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: ${1:-}" >&2; return 1; }
     local bak="$f.bak-$(date +%Y%m%d-%H%M%S)"
     cp -a "$f" "$bak" && echo "Backup: $bak"
     "${EDITOR:-nano}" "$f"
 }
 
 cmd_diff() {
-    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: $1" >&2; return 1; }
+    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: ${1:-}" >&2; return 1; }
     local bak
     bak=$(ls -t "$f".bak-* 2>/dev/null | head -1)
     [[ -z "$bak" ]] && { echo "$PROG: no backup found for $f"; return 1; }
