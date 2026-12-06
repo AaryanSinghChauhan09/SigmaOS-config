@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# sigmaos-config — SigmaOS configuration inspector/editor.
+# View, locate, and safely edit SigmaOS config files.
+# Inspired by `git config`, Debian's `debconf-show`, and dconf read.
+#
+# Commands:
+#   sigmaos-config list [PATTERN]    List known SigmaOS config files
+#   sigmaos-config show FILE         Print FILE contents (or path if remote)
+#   sigmaos-config path FILE         Print resolved path for FILE
+#   sigmaos-config edit FILE         Open FILE in $EDITOR (with backup)
+#   sigmaos-config diff FILE         Show pending changes vs .bak backup
+#   -h, --help                       Show this help
+#
+# Config locations searched: /etc/sigmaos, ~/.config/sigmaos,
+# ~/.config/<component>, /usr/share/sigmaos/defaults.
+# Exit code: 0 ok, 1 usage/not found.
+
+set -u
+PROG="sigmaos-config"
+SEARCH_DIRS="/etc/sigmaos:$HOME/.config/sigmaos:$HOME/.config:/usr/share/sigmaos"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  list [PATTERN]   List SigmaOS-related config files found on disk
+  show FILE        Print contents of FILE (basename or path)
+  path FILE        Resolve FILE to its on-disk path
+  edit FILE        Edit FILE (timestamped .bak backup first)
+  diff FILE        Diff FILE against newest .bak
+  -h, --help       Show this help
+
+FILE may be a basename (e.g. "sigmaos.conf") or relative path
+(e.g. "hypr/hyprland.conf").
+EOF
+}
+
+find_config() {
+    local q="${1:-}" d f
+    for d in ${SEARCH_DIRS//:/ }; do
+        [[ -d "$d" ]] || continue
+        while IFS= read -r f; do
+            [[ -f "$f" ]] || continue
+            case "$f" in
+                *sigmaos*|*SigmaOS*) ;;  # always include sigmaos-named
+                *) [[ "$f" == *"$q"* ]] || continue ;;
+            esac
+            if [[ -z "$q" || "$f" == *"$q"* || "$d/$q" == "$f" ]]; then
+                echo "$f"
+            fi
+        done < <(find "$d" -maxdepth 3 -type f \( -name '*.conf' -o -name '*.toml' -o -name '*.json' -o -name '*.cfg' -o -name '*.ini' -o -name '*.desktop' \) 2>/dev/null | head -200)
+    done | sort -u
+}
+
+resolve() {
+    local q="${1:-}"
+    [[ -z "$q" ]] && return 1
+    # absolute or relative path that exists
+    [[ -f "$q" ]] && { echo "$q"; return 0; }
+    find_config "$q" | head -1
+}
+
+cmd_list() {
+    local pat="${1:-sigmaos}"
+    find_config "$pat" | head -40
+}
+
+cmd_show() {
+    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: $1" >&2; return 1; }
+    echo "# $f"; cat "$f"
+}
+
+cmd_path() {
+    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: $1" >&2; return 1; }
+    echo "$f"
+}
+
+cmd_edit() {
+    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: $1" >&2; return 1; }
+    local bak="$f.bak-$(date +%Y%m%d-%H%M%S)"
+    cp -a "$f" "$bak" && echo "Backup: $bak"
+    "${EDITOR:-nano}" "$f"
+}
+
+cmd_diff() {
+    local f; f=$(resolve "${1:-}") || { echo "$PROG: config not found: $1" >&2; return 1; }
+    local bak
+    bak=$(ls -t "$f".bak-* 2>/dev/null | head -1)
+    [[ -z "$bak" ]] && { echo "$PROG: no backup found for $f"; return 1; }
+    diff -u "$bak" "$f"
+}
+
+case "${1:-list}" in
+    list|"")  shift 2>/dev/null; cmd_list "$@" ;;
+    show)      shift; cmd_show "$@" ;;
+    path)      shift; cmd_path "$@" ;;
+    edit)      shift; cmd_edit "$@" ;;
+    diff)      shift; cmd_diff "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
