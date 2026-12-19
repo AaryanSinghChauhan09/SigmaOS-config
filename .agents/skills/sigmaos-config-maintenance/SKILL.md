@@ -1,6 +1,6 @@
 ---
 name: sigmaos-config-maintenance
-description: Maintain SigmaOS-config (sigmaos): Config inspector — locate/show/edit/diff SigmaOS config files with backups.
+description: "Maintain SigmaOS-config (sigmaos): Config inspector — locate/show/edit/diff SigmaOS config files with backups."
 ---
 
 # SigmaOS-config Maintenance & Parity Skill
