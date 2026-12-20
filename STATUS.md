@@ -54,6 +54,12 @@ Architectural and reliability patterns inspired by mature open-source components
 
 - [ ] Add AAA + FIRST unit and failure-path tests so working state advances to `Implemented & Tested`.
 
+### 4.1a Debian-Edition Readiness
+
+- [ ] Configuration schema must be track-aware: systemd units, XDG paths,
+      and package-manager-specific keys differ between pacman and apt
+      worlds; validate per track.
+
 ### 4.2 Architecture & Feature Roadmap (Storage, Filesystems, Backup & Snapshots)
 
 1. Add CoW snapshot/restore workflows with content-defined chunking and end-to-end integrity scrubbing (btrfs/restic pattern).
