@@ -24,3 +24,7 @@ depends_on = []
 status = "Stable"
 test_evidence = "bash -n clean; list verified"
 next_milestone = ""
+
+[swap]
+category = "configuration"
+variant = "SigmaOS-config"
