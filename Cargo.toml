@@ -3,7 +3,7 @@ name = "sigmaos-config"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Config inspector â locate/show/edit/diff SigmaOS config files with backups."
+description = "Config inspector — locate/show/edit/diff SigmaOS config files with backups."
 [[bin]]
 name = "sigmaos-config"
 path = "src/main.rs"
