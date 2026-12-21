@@ -1,6 +1,11 @@
 # Changelog
 
-## [0.1.0] - 2026-12-06
+## Unreleased
 
 ### Added
-- Initial SigmaOS cron component
+
+- initial config component (2026-12-06, `f98f76d`)
+
+### Fixed
+
+- guard unbound positional args under set -u (2026-12-06, `e446c61`)
