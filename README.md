@@ -2,8 +2,8 @@
 
 - **Description:** Config inspector — locate/show/edit/diff SigmaOS config files with backups.
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-config`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-config`
 - **Tests:** `tests/` present
 - **Provides:** `configuration_management`
 
@@ -29,10 +29,6 @@ bash -n clean; list verified
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-config --help
 ```
 
@@ -44,7 +40,8 @@ bash -n clean; list verified
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-config
+./sigmaos-config
 ```
 
 ## Agent notes
